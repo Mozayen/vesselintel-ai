@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local VesselIntel development credentials and pre-integration scratch script
+.env.*
+!.env.example
+/src/ais_client.py

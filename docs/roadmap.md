@@ -12,19 +12,27 @@ Status: Complete
 - [x] Implement automated unit tests
 
 ## Phase 2: Live Vessel Data Integration
+Status: Implemented in v0.2.0
 
-- [ ] Evaluate maritime AIS data providers
-- [ ] Select initial data provider
-- [ ] Implement API authentication
-- [ ] Retrieve vessel positions
-- [ ] Normalize API responses
-- [ ] Implement error handling
-- [ ] Validate data freshness
+- [x] Evaluate maritime AIS data providers
+- [x] Select initial data provider
+- [x] Implement API authentication
+- [x] Retrieve vessel positions
+- [x] Normalize API responses
+- [x] Implement error handling
+- [x] Validate data freshness
+- [x] Support IMO, MMSI and interactive name search in the CLI
+- [x] Preserve the offline demo and add mocked HTTP tests
+
+To check live access on a configured machine, run `python app.py --live 9811000`.
+Check that the returned IMO matches the request, inspect the broadcast time
+and confirm that the application does not claim a measured delay.
+Try `python app.py --live "EVER GIVEN"` to exercise name search.
 
 ## Phase 3: Interactive Vessel Tracking
 
 - [ ] Build Streamlit interface
-- [ ] Implement vessel search
+- [ ] Connect the vessel search to the map interface
 - [ ] Display interactive vessel map
 - [ ] Display speed and navigation status
 - [ ] Display last reported position timestamp

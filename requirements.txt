@@ -1,2 +1,1 @@
-# Version 0.1.0 uses the Python standard library only.
-# External dependencies will be added in future releases.
+# Python 3.10+ standard library only. No pip packages required.

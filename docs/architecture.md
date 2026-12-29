@@ -1,38 +1,39 @@
 # VesselIntel AI - System Architecture
 
-## Current Version
+## Version 0.2.0
 
-Version: 0.1.0
-
-The initial prototype is a local Python command-line
-application using simulated vessel data.
-
-## Current Architecture
-
+```text
+app.py
+  demo      -> src/vessel_tracker.py -> simulated schedule comparison
+  --live    -> src/vessel_api.py     -> optional name search and position lookup
+            -> src/position.py       -> normalize and check one position
+            -> app.format_position  -> text report with provider and UTC times
 ```
-User Input
-    |
-    v
-Application Interface (app.py)
-    |
-    v
-Vessel Tracking Module
-    |
-    v
-Simulated Vessel Dataset
-    |
-    v
-Schedule Delay Calculation
-    |
-    v
-Vessel Tracking Report
-```
+
+### Provider selection
+
+VesselAPI supports an on-demand position and ETA lookup in one response.
+A name search uses a separate endpoint so a user can disambiguate vessels
+before requesting a position. VesselFinder and Open Waters were also considered.
+See the [API reference](https://vesselapi.com/api-reference) for the endpoint contract.
+
+### Data quality and privacy
+
+- Use a fixed HTTPS host, a Bearer header and a timeout. Do not follow redirects,
+  retry automatically, log keys or save response payloads.
+- Compare IDs before combining position, vessel particulars and voyage information.
+  Reject invalid coordinates, preserve zeros and show unavailable fields explicitly.
+- Use the broadcast time for age, the voyage timestamp for the ETA report and
+  the local UTC clock for retrieval. Warn separately about stale data, identity
+  conflicts, implausible movement and provider-suspected GPS glitches.
+- A scheduled time must match the same voyage and port call before computing a
+  real schedule variance. A speed comparison cannot substitute for a baseline.
 
 ## Planned Architecture
 
 The future system will integrate:
 
-- Maritime AIS data providers
+- Additional maritime AIS data providers
 - Carrier schedules
 - Port authority advisories
 - Marine weather data
