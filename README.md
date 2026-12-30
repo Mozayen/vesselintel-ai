@@ -2,13 +2,31 @@
 
 Look up a ship by IMO, MMSI or name and see **where it last reported, when it reported, and what its crew reported as the ETA**.
 
-Version 0.2.0 runs in a terminal with Python 3.10 or later. It uses the standard library only. You can run the demo and tests offline. Live mode makes on-demand requests to [VesselAPI](https://vesselapi.com/docs/vessels).
+Version 0.3.0 adds an interactive Streamlit map. The terminal app still works with Python 3.10+ and the standard library. Both interfaces use the same [VesselAPI](https://vesselapi.com/docs/vessels) lookup and position checks.
+
+## Open the map
+
+Use Python 3.11–3.15 and run the following in PowerShell from the project folder. If you already have a working `.venv`, keep it. Otherwise, create one first with `python -m venv .venv`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run map_app.py
+```
+
+On macOS and Linux, use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`. Use the local URL printed by Streamlit. Press Ctrl+C in the terminal to stop the server.
+
+1. **Demo** opens with Alpha near the Strait of Gibraltar, underway at 14.5 knots. Switch to Beta near New York, anchored at 0.0 knots. These are simulated snapshots and schedules. No vessel API key is needed.
+2. **Explore** by choosing a map scale, dragging, zooming or selecting the marker. Recenter returns to the vessel at the selected scale. A teal marker turns orange when position or voyage checks raise a warning.
+3. **Live AIS** accepts an IMO, MMSI or name after local key setup below. Try `9811000`. If a name is ambiguous, choose a match by identifier. Refresh position fetches a new report for that identifier. There is no automatic polling.
+4. Check the UTC broadcast time, position age at lookup, navigation status, speed and reported ETA. A live delay remains unknown without a matching original schedule.
+
+The browser requests online map tiles from CARTO for the area in view. Internet access and WebGL are required for the background map. The position and report fields are also available as text. The server binds to the local computer when started from this project folder. Keep live data private.
 
 ## Project goal
 
 A position report can tell a shipper where a ship was last seen. To explain why it is late, the project will match carrier schedules, port advisories and weather reports to the same voyage and port call. A future AI assistant will cite those sources and distinguish supported explanations from unknown causes.
 
-## Try the demo
+## Try the offline terminal demo
 
 From the folder containing `app.py`, run:
 
@@ -17,7 +35,7 @@ python app.py "DEMO VESSEL ALPHA"
 python app.py "DEMO VESSEL BETA"
 ```
 
-Alpha has a simulated three-day delay. Beta is on schedule. Running `python app.py` without arguments prompts for a demo name. Only `--live` sends a request.
+Alpha has a simulated three-day delay. Beta is on schedule. Running `python app.py` without arguments prompts for a demo name. Only `--live` sends a request from the terminal.
 
 ## Look up a real vessel
 
@@ -51,7 +69,7 @@ Live mode is for local use. Review the [provider terms](https://vesselapi.com/te
 python -m unittest discover -s tests -v
 ```
 
-The test suite runs without keys or network access. See the [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md). The next milestone is an interactive map. Historical schedules, evidence retrieval and AI explanations are planned.
+Run the tests with the interpreter that installed `requirements.txt`. All 46 tests run offline, including the Streamlit interactions with simulated API responses. Without the optional map dependencies, 13 UI tests are skipped. The next milestone is storing history for future schedule comparisons.
 
 ## Current and planned technology
 
@@ -70,7 +88,7 @@ The test suite runs without keys or network access. See the [architecture](docs/
 
 - [x] Phase 1: Project initialization
 - [x] Phase 2: Vessel data integration
-- [ ] Phase 3: Interactive vessel tracking
+- [x] Phase 3: Interactive vessel tracking
 - [ ] Phase 4: Historical data pipeline
 - [ ] Phase 5: Delay detection engine
 - [ ] Phase 6: Port and weather intelligence

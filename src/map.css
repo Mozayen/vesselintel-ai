@@ -1,0 +1,58 @@
+.vi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .6rem;
+    padding: 1.2rem 1.5rem;
+    background: #0a293d;
+    color: #d0e6eb;
+    border-radius: 1rem;
+    font-weight: 500;
+}
+.vi-header div {
+    color: #fff;
+    font-size: 1.55rem;
+    letter-spacing: -.06rem;
+    font-weight: 720;
+}
+.vi-header b { color: #65e7c9; }
+.st-key-controls, .st-key-position { background: #fff; }
+.vi-report {
+    background: #fff;
+    color: #112e41;
+    border: 1px solid #dae5e9;
+    border-radius: 1rem;
+    padding: 1.35rem;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+.vi-id {
+    font-size: .77rem;
+    letter-spacing: .06rem;
+    font-weight: 700;
+    color: #036e64;
+}
+.vi-report h2 { font-size: 1.55rem; margin: .35rem 0 1.15rem; padding: 0; }
+.vi-motion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+    font-size: .84rem;
+    color: #4a6473;
+}
+.vi-motion div { background: #eef6f7; padding: .8rem; border-radius: .65rem; }
+.vi-motion strong { display: block; color: #0a354a; font-size: 1.3rem; margin-top: .35rem; }
+.vi-report dl { margin: .55rem 0 1rem; }
+.vi-report dl div, .vi-delay {
+    display: flex;
+    gap: .75rem;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+.vi-report dl div { padding: .85rem 0; border-bottom: 1px solid #e1ecee; font-size: .91rem; }
+.vi-report dt { color: #4a6473; font-weight: 400; }
+.vi-report dd { margin: 0 0 0 auto; text-align: right; font-weight: 620; }
+.vi-delay { font-weight: 600; }
+.vi-report small { display: block; margin-top: .45rem; color: #4a6473; line-height: 1.5; }

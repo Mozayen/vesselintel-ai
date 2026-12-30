@@ -30,12 +30,23 @@ and confirm that the application does not claim a measured delay.
 Try `python app.py --live "EVER GIVEN"` to exercise name search.
 
 ## Phase 3: Interactive Vessel Tracking
+Status: Implemented in v0.3.0
 
-- [ ] Build Streamlit interface
-- [ ] Connect the vessel search to the map interface
-- [ ] Display interactive vessel map
-- [ ] Display speed and navigation status
-- [ ] Display last reported position timestamp
+- [x] Build Streamlit interface
+- [x] Connect the vessel search to the map interface
+- [x] Display interactive vessel map
+- [x] Display speed and navigation status
+- [x] Display last reported position timestamp
+
+### Local acceptance check
+
+1. Start the map with `python -m streamlit run map_app.py` in the project environment.
+2. Switch from Alpha to Beta. Verify the marker moves from the Strait of Gibraltar
+   to New York and a speed of zero remains visible.
+3. Select the marker, change the scale and recenter. No VesselAPI request is needed.
+4. With a private key configured locally, select **Live AIS** and search for IMO
+   `9811000`. Check the identifier, UTC time and any warnings before relying on the
+   position. Live schedule variance should remain unknown.
 
 ## Phase 4: Data Engineering
 
