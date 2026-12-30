@@ -1,0 +1,19 @@
+{
+  "version": 8,
+  "name": "Sentinel-2 cloudless 2025",
+  "sources": {
+    "sentinel": {
+      "type": "raster",
+      "tiles": [
+        "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg"
+      ],
+      "tileSize": 256,
+      "maxzoom": 14,
+      "attribution": "EOxCloudless <a href=\"https://cloudless.eox.at/\">https://cloudless.eox.at</a> by <a href=\"https://eox.at/\">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2025) · <a href=\"https://maps.eox.at/\">EOX Maps</a> · <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA 4.0</a>"
+    }
+  },
+  "layers": [
+    {"id": "ocean", "type": "background", "paint": {"background-color": "#102639"}},
+    {"id": "imagery", "type": "raster", "source": "sentinel"}
+  ]
+}

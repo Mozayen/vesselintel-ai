@@ -1,14 +1,33 @@
 # VesselIntel AI - System Architecture
 
-## Version 0.2.0
+## Version 0.3.1
 
-```text
-app.py
-  demo      -> src/vessel_tracker.py -> simulated schedule comparison
-  --live    -> src/vessel_api.py     -> optional name search and position lookup
-            -> src/position.py       -> normalize and check one position
-            -> app.format_position  -> text report with provider and UTC times
-```
+The terminal (`app.py`) and local Streamlit page (`map_app.py`) both read
+simulated schedules from `src/vessel_tracker.py`. In live mode, `src/lookup.py`
+handles identifiers and name matches. `src/vessel_api.py` makes the HTTPS
+requests and `src/position.py` validates and normalizes the report.
+
+### Map and session state
+
+- Streamlit starts in demo mode. Search, confirmed candidate selection and
+  explicit refresh are the only paths to a live request. Refresh reuses the
+  chosen identifier. Changing the view or selecting a point uses session data.
+- Search candidates and the latest normalized report stay in the current
+  Streamlit session. A new lookup clears the previous report before fetching.
+  A failed lookup or a switch to demo cannot leave an unrelated pin on display.
+- `src/map_view.py` passes longitude first to PyDeck. It renders a single
+  point and a highlight ring, with fixed pixel sizes. Only the coordinates
+  are displayed outside Web Mercator's supported latitude range.
+- The standard CARTO map follows Streamlit's light or dark theme. Satellite
+  mode loads `static/satellite.json` and requests EOX Sentinel-2 tiles for the
+  visible area. The 2025 mosaic is independent of the position timestamp.
+  Switching backgrounds reuses the same report and selected scale.
+- Streamlit serves the `static/` folder to browsers. Keep it limited to public
+  assets. No VesselAPI key is included in the map data. The server uses loopback
+  by default. Raw responses are never cached or written to disk. Provider text
+  is escaped before display.
+- The map shows the last broadcast, with freshness measured at retrieval.
+  It does not infer a route or an arrival time between reports.
 
 ### Provider selection
 
@@ -42,7 +61,6 @@ The future system will integrate:
 - SQL-based delay detection
 - AWS cloud infrastructure
 - Amazon Bedrock AI agent
-- Streamlit user interface
 
 ## Engineering Decisions
 

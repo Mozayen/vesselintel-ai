@@ -3,8 +3,8 @@
 import argparse
 import sys
 
-from src.position import normalize_position
-from src.vessel_api import VesselAPIError, get_vessel_position, search_vessels
+from src.lookup import navigation_status, position, search
+from src.vessel_api import VesselAPIError
 from src.vessel_tracker import get_vessel_report
 
 
@@ -38,30 +38,22 @@ def demo_report(vessel_name):
 
 
 def resolve_query(query):
-    query = query.strip()
-    if query.isdigit():
-        if query.isascii() and len(query) in (7, 9):
-            return query, "imo" if len(query) == 7 else "mmsi"
-        raise ValueError("Use a seven-digit IMO or nine-digit MMSI.")
-
-    choices, more = search_vessels(query)
-    if len(choices) == 1 and not more and str(choices[0][0]).casefold() == query.casefold():
-        _, kind, identifier = choices[0]
-        return identifier, kind
+    result = search(query)
+    choices = result.candidates
+    if not result.needs_choice:
+        return choices[0]
 
     print("Matching vessels (enter a more specific name on a new search if needed)")
-    for number, (name, kind, identifier) in enumerate(choices, 1):
-        label = "".join(c for c in str(name) if c.isprintable())
-        print(f"  {number}. {label}  {kind.upper()} {identifier}")
-    if more:
+    for number, candidate in enumerate(choices, 1):
+        print(f"  {number}. {candidate.label}")
+    if result.more:
         print("Results may be limited to the first page.")
     selection = input("Choose a number or press Enter to cancel: ").strip()
     if not selection:
         return None
     if selection not in {str(i) for i in range(1, len(choices) + 1)}:
         raise ValueError("Select a number from the list.")
-    _, kind, identifier = choices[int(selection) - 1]
-    return identifier, kind
+    return choices[int(selection) - 1]
 
 
 def format_position(report):
@@ -71,10 +63,7 @@ def format_position(report):
 
     age = report["age_seconds"]
     age_text = "" if age is None else f" ({age // 60}m {age % 60}s old)"
-    nav = report["nav_status"]
-    status = {0: "Under way using engine", 1: "At anchor", 5: "Moored"}.get(
-        nav, "Unavailable" if nav is None else f"AIS code {nav}"
-    )
+    status = navigation_status(report)
     lines = [
         f"LAST REPORTED POSITION | {display(report['vessel_name'])}",
         f"IMO {display(report['imo'])}  |  MMSI {display(report['mmsi'])}",
@@ -104,7 +93,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Use VesselAPI with your local key")
     parser.add_argument("query", nargs="?", help="Quoted name, IMO or MMSI (prompt if omitted)")
-    parser.add_argument("--version", action="version", version="VesselIntel AI 0.2.0")
+    parser.add_argument("--version", action="version", version="VesselIntel AI 0.3.1")
     args = parser.parse_args(argv)
     try:
         if not args.live:
@@ -115,9 +104,7 @@ def main(argv=None):
         if selected is None:
             print("Lookup cancelled.")
             return 0
-        identifier, kind = selected
-        data = get_vessel_position(identifier, kind)
-        print(format_position(normalize_position(data, identifier, kind)))
+        print(format_position(position(selected)))
         return 0
     except (VesselAPIError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
