@@ -1,6 +1,6 @@
 # VesselIntel AI - System Architecture
 
-## Version 0.3.0
+## Version 0.3.1
 
 The terminal (`app.py`) and local Streamlit page (`map_app.py`) both read
 simulated schedules from `src/vessel_tracker.py`. In live mode, `src/lookup.py`
@@ -18,9 +18,14 @@ requests and `src/position.py` validates and normalizes the report.
 - `src/map_view.py` passes longitude first to PyDeck. It renders a single
   point and a highlight ring, with fixed pixel sizes. Only the coordinates
   are displayed outside Web Mercator's supported latitude range.
-- The browser requests CARTO tiles for the visible area. No VesselAPI key is
-  included in the map data. The server uses loopback by default. Raw responses
-  are never cached or written to disk. Provider text is escaped before display.
+- The standard CARTO map follows Streamlit's light or dark theme. Satellite
+  mode loads `static/satellite.json` and requests EOX Sentinel-2 tiles for the
+  visible area. The 2025 mosaic is independent of the position timestamp.
+  Switching backgrounds reuses the same report and selected scale.
+- Streamlit serves the `static/` folder to browsers. Keep it limited to public
+  assets. No VesselAPI key is included in the map data. The server uses loopback
+  by default. Raw responses are never cached or written to disk. Provider text
+  is escaped before display.
 - The map shows the last broadcast, with freshness measured at retrieval.
   It does not infer a route or an arrival time between reports.
 

@@ -8,6 +8,7 @@ from src.lookup import navigation_status
 
 
 ZOOMS = {"Coast": 7, "Port": 11, "Region": 4, "World": 1}
+SATELLITE_STYLE = "/app/static/satellite.json"
 # The Web Mercator basemap cannot represent latitude all the way to the poles.
 MAX_LATITUDE = 85.05112878
 
@@ -29,7 +30,7 @@ def coordinates(report):
     return f"{abs(lat):.5f}° {'S' if lat < 0 else 'N'}, {abs(lon):.5f}° {'W' if lon < 0 else 'E'}"
 
 
-def position_map(report, scale):
+def position_map(report, scale, *, satellite=False):
     """Return a Deck map or None outside the extent of the basemap."""
     lat, lon = report["latitude"], report["longitude"]
     if abs(lat) > MAX_LATITUDE:
@@ -38,6 +39,8 @@ def position_map(report, scale):
     # Keep the provider response, credentials and untrusted strings out of the map.
     warning = bool(report.get("warnings"))
     color = [184, 82, 12] if warning else [0, 114, 108]
+    if satellite:
+        color = [255, 176, 60] if warning else [54, 255, 215]
     point = [{"point": [lon, lat],
               "speed": number(report["speed_knots"], " kn"),
               "status": navigation_status(report),
@@ -50,12 +53,14 @@ def position_map(report, scale):
         pdk.Layer("ScatterplotLayer", id="halo", get_radius=28, get_line_width=1.5,
                   get_fill_color=color + [40], get_line_color=color + [135], **common),
         pdk.Layer("ScatterplotLayer", id="position", get_radius=11, get_line_width=3,
-                  get_fill_color=color, get_line_color=[255, 255, 255], **common),
+                  get_fill_color=color,
+                  get_line_color=[6, 29, 46] if satellite else [255, 255, 255], **common),
     ]
     return pdk.Deck(
         layers=layers,
-        map_provider="carto",
-        map_style=pdk.map_styles.ROAD,
+        # With no explicit map style, Streamlit follows the viewer's Light/Dark theme.
+        map_provider="maplibre" if satellite else "carto",
+        map_style=SATELLITE_STYLE if satellite else None,
         initial_view_state=pdk.ViewState(latitude=lat, longitude=lon, zoom=ZOOMS[scale]),
         tooltip={"text": "{status} · {speed}\n{coords}\n{at}"},
     )

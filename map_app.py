@@ -136,7 +136,7 @@ def report_panel(report, demo):
     """)
 
 
-def show_position(report, demo):
+def show_position(report, demo, satellite):
     if not demo:
         age = report["age_seconds"]
         elapsed = f" · {age // 60}m {age % 60}s old" if age is not None else ""
@@ -153,17 +153,31 @@ def show_position(report, demo):
             scale = scale_box.selectbox("Map scale", list(ZOOMS), label_visibility="collapsed")
             if focus.button("Recenter", icon=":material/my_location:", width="stretch"):
                 st.session_state.focus = st.session_state.get("focus", 0) + 1
-            deck = position_map(report, scale)
+            deck = position_map(report, scale, satellite=satellite)
             coords = coordinates(report)
             if deck is None:
                 st.warning("This position is outside the map projection. Use the coordinates below.")
             else:
-                view_id = f"{report['latitude']}_{report['longitude']}_{scale}"
+                view_id = f"{report['latitude']}_{report['longitude']}_{scale}_{satellite}"
+                background = "Satellite imagery (2025)" if satellite else "Map"
                 selected = st.pydeck_chart(
                     deck, height=405, on_select="rerun",
                     key=f"map_{view_id}_{st.session_state.get('focus', 0)}",
-                    alt=f"Last reported vessel position at {coords}",
+                    alt=f"{background} with last reported vessel position at {coords}",
                 )
+                if satellite:
+                    source = "simulated" if demo else "from the last AIS report"
+                    st.caption(
+                        f"**2025 satellite mosaic.** The marker is {source}. "
+                        "The imagery cannot confirm the vessel’s location or delay."
+                    )
+                    st.caption(
+                        "EOxCloudless [https://cloudless.eox.at](https://cloudless.eox.at/) by "
+                        "[EOX IT Services GmbH](https://eox.at/) "
+                        "(Contains modified Copernicus Sentinel data 2025) · "
+                        "[EOX Maps](https://maps.eox.at/) · "
+                        "[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)"
+                    )
                 if any(selected.selection.indices.values()):
                     st.text(f"{lookup.navigation_status(report)} · "
                             f"{number(report['speed_knots'], ' kn')} · {utc_label(report['reported_at'])}")
@@ -192,7 +206,11 @@ def main():
       </header>
     """)
     with st.container(border=True, key="controls"):
-        source, controls = st.columns([1, 2.7], vertical_alignment="bottom")
+        source, controls, imagery = st.columns([1.25, 2.7, 0.85], vertical_alignment="bottom")
+        satellite = imagery.toggle(
+            "Satellite", key="satellite",
+            help="Show 2025 Sentinel-2 imagery under the marker. This does not request new AIS data.",
+        )
         mode = source.radio("Data source", ["Demo", "Live AIS"], horizontal=True,
                             key="source", on_change=clear_lookup)
         demo = mode == "Demo"
@@ -204,8 +222,9 @@ def main():
 
     report = get_vessel_report(name) if demo else live_result()
     if report:
-        show_position(report, demo)
-    st.caption("For local exploration only. Map tiles require internet access. Unsuitable for navigation.")
+        show_position(report, demo, satellite)
+    st.caption("Choose System, Light or Dark in the ⋮ menu at the top right. "
+               "Map tiles require internet access. For local exploration only. Unsuitable for navigation.")
 
 
 if __name__ == "__main__":

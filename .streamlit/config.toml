@@ -1,12 +1,19 @@
 [server]
 address = "127.0.0.1"
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
 
-[theme]
-base = "light"
+[theme.light]
 primaryColor = "#00786E"
 backgroundColor = "#F4F8FA"
 secondaryBackgroundColor = "#E4EEF1"
 textColor = "#102D41"
+
+[theme.dark]
+primaryColor = "#60E3C7"
+backgroundColor = "#071825"
+secondaryBackgroundColor = "#193549"
+textColor = "#EAF5F8"
+borderColor = "#325167"

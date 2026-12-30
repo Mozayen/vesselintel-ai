@@ -10,6 +10,7 @@ from src import lookup, vessel_api
 
 HAS_UI = all(importlib.util.find_spec(name) for name in ("streamlit", "pydeck"))
 if HAS_UI:
+    import tomllib
     from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,6 +109,62 @@ class MapTests(unittest.TestCase):
         self.assertFalse(self.maps)
         self.fetch.assert_not_called()
         self.names.assert_not_called()
+
+    def test_standard_map_follows_the_viewer_theme(self):
+        config = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
+        theme = config["theme"]
+        self.assertNotIn("base", theme)
+        self.assertNotEqual(theme["light"]["backgroundColor"], theme["dark"]["backgroundColor"])
+        self.assertIsNone(self.spec.get("mapStyle"))
+        self.assertFalse(self.app.toggle(key="satellite").value)
+
+    def test_satellite_style_and_attribution(self):
+        self.app.toggle(key="satellite").set_value(True).run()
+        self.assertEqual(self.spec["mapStyle"], "/app/static/satellite.json")
+        self.assertEqual(self.spec["mapProvider"], "maplibre")
+        config = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
+        self.assertTrue(config["server"]["enableStaticServing"])
+        style = json.loads((ROOT / "static/satellite.json").read_text(encoding="utf-8"))
+        source = style["sources"][style["layers"][-1]["source"]]
+        self.assertEqual(source["type"], "raster")
+        self.assertEqual(source["tileSize"], 256)
+        self.assertIn("/{z}/{y}/{x}.jpg", source["tiles"][0])
+        self.assertIn("Copernicus Sentinel data 2025", source["attribution"])
+        captions = " ".join(c.value for c in self.app.caption)
+        self.assertIn("2025 satellite mosaic", captions)
+        self.assertIn("simulated", captions)
+        self.assertIn("CC BY-NC-SA", captions)
+        self.fetch.assert_not_called()
+        self.names.assert_not_called()
+
+    def test_satellite_switch_reuses_live_snapshot_and_scale(self):
+        self.submit(MMSI)
+        self.app.selectbox[0].select("Port").run()
+        original = self.spec
+        panel = self.html
+        self.app.toggle(key="satellite").set_value(True).run()
+        self.assertEqual(self.spec["initialViewState"], original["initialViewState"])
+        self.assertEqual(self.spec["layers"][1]["data"], original["layers"][1]["data"])
+        self.assertEqual(self.html, panel)
+        self.assertTrue(any("last AIS report" in c.value for c in self.app.caption))
+        self.assertTrue(self.app.warning)
+        self.app.toggle(key="satellite").set_value(False).run()
+        self.assertEqual(self.spec, original)
+        self.assertFalse(any("2025 satellite mosaic" in c.value for c in self.app.caption))
+        self.fetch.assert_called_once_with(MMSI, "mmsi")
+        self.names.assert_not_called()
+
+    def test_satellite_choice_survives_vessel_and_source_changes(self):
+        self.app.toggle(key="satellite").set_value(True).run()
+        self.app.selectbox[0].select("DEMO VESSEL BETA").run()
+        self.assertEqual(self.spec["layers"][1]["data"][0]["point"], [-74.05, 40.65])
+        self.assertEqual(self.spec["mapStyle"], "/app/static/satellite.json")
+        self.app.radio[0].set_value("Live AIS").run()
+        self.assertFalse(self.maps)
+        self.submit(IMO)
+        self.assertEqual(self.spec["mapStyle"], "/app/static/satellite.json")
+        self.assertEqual(self.spec["layers"][1]["data"][0]["point"], [-3.5, 0])
+        self.fetch.assert_called_once_with(IMO, "imo")
 
     def test_id_lookup_lon_lat_and_utc(self):
         self.submit(IMO)

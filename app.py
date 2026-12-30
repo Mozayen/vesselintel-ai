@@ -93,7 +93,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Use VesselAPI with your local key")
     parser.add_argument("query", nargs="?", help="Quoted name, IMO or MMSI (prompt if omitted)")
-    parser.add_argument("--version", action="version", version="VesselIntel AI 0.3.0")
+    parser.add_argument("--version", action="version", version="VesselIntel AI 0.3.1")
     args = parser.parse_args(argv)
     try:
         if not args.live:
